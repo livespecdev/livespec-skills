@@ -37,7 +37,7 @@ Write the request description to `.pr-description.md`. This is the only material
 
 Run `/review --base <target branch>`. Pass nothing else: no summary of the change, no opinion. Its independence depends on it.
 
-Then, if the request changes files of a spec project (`git diff --name-only <target>...HEAD` against the manifests found per §3.1: anything under `features/`, `product/`, `ux/` or `tech/`), run `/review-spec --base <target branch>`, with nothing else either. A request that only changes the spec still gets `/review`: the declaration and the rewordings are checked there, the substance here.
+Then, if the request changes files of a spec project (`git diff --name-only <target>...HEAD` against the manifests found per §3.1: anything under `features/`, `product/`, `ux/` or `tech/`), run `/review-spec --base <target branch>`, with nothing else either, except `--since <commit>` when the request was already spec-reviewed: the summary comment (see Step 4) records the commit of the last agent spec review, and passing it lets `/review-spec` weigh what was added in answer to earlier findings. A commit, not an opinion: it keeps the review independent. A request that only changes the spec still gets `/review`: the declaration and the rewordings are checked there, the substance here.
 
 `/review-spec` reads beyond the diff (linked concepts, neighboring features) and can report defects older than the request. Post only the spec findings that bear on the change: the file they cite is one the request changes, or the concept they cite is. List the others in the summary under **Pre-existing in the spec**, one line each, without a thread: they are not this request's author's to settle.
 

@@ -28,31 +28,46 @@ If the feature has no `## UX` section and is user-facing, warn that tech framing
 2. **Tech concepts** under `tech/` (§6.2): `coding_standard`, `architecture_decision`, `external_system`, plus any `*_convention` extension types (§6.2). These are standing rules the approach must respect; apply and link them rather than restating them.
 3. **Constraints** (`product/constraint/*.md`) and **entities** (`product/entity/*.md`) linked from the feature.
 4. **The codebase**: where will this live, what does it touch, are there similar implementations to follow? Use `Grep`/`Glob`/`Read` to ground the approach in what actually exists.
+5. **The scale**: team size, instances, users, data volumes, request rates, wherever the spec states them (a `constraint`, an `architecture_decision`, an `AS`, the manifest's or a concept's prose). Note where each figure comes from. If no file states the scale and a choice depends on it, ask in Step 1.
+6. **What the other features already hold true**: verified assumptions (`[x]` `AS`) and entity invariants that rule cases out (records never deleted, a single writer, one instance). A failure mode they exclude needs no handling.
 
 ## Analyze and propose
 
+The cheapest approach that meets every AC wins. Each new route, column, state, job, queue, threshold or admin surface is code to test, operate and review, and it draws findings at every later review. Add one only when an AC needs it and the existing code cannot serve it.
+
 ### Step 1: Quick direction check
 
-Present the high-level approach briefly: the architecture overview (where it fits, main components), the key patterns you will follow, and any obvious constraint or risk. Use `AskUserQuestion` to confirm before detailed work, folding clarifying questions in.
+Start from the smallest change to the existing code. Present the high-level approach briefly: first what is reused (modules, executors, routes, tables already there), then what is created, the key patterns you will follow, and any obvious constraint or risk. Use `AskUserQuestion` to confirm before detailed work, folding clarifying questions in.
 
 ### Step 2: Gap analysis (internal checklist)
+
+Each line is a question, and "nothing new is needed" is a valid answer. Answer it from the ACs and the scale, not from what a larger system would have.
 
 - **Data model**: new entities/fields/types, relationships, migrations.
 - **API design**: endpoints, request/response shapes, auth, error responses.
 - **Business logic**: where core logic lives, validation, authorization, state transitions.
 - **Integration points**: existing services, events/webhooks, external systems, background jobs.
 - **Security**: auth/authz model, input validation, data exposure, rate limiting.
-- **Error handling**: failure modes, recovery, rollback for partial operations.
-- **Performance**: expected scale, bottlenecks, caching.
+- **Error handling**: failure modes, recovery, rollback for partial operations. Handle only the failures that can occur: check each against the code and against what the other features hold true (Gather context, item 6). A case that cannot occur gets no mechanism; a case that rests on an unverified belief gets an `AS` for `/specify`.
+- **Performance**: the stated scale is a filter. Drop the options it makes unnecessary (a queue for a load one executor absorbs, a cache for a volume a query serves) and say which figure dropped them.
+- **Operations**: a rare manual operation (a backfill, a repair, a reset) is cheaper as a documented command or statement than as an endpoint with its own auth, tests and contract. A transitional mechanism that only covers a rollout order disappears if the parts ship in the right order: say so instead of framing it.
 - **Testing**: unit coverage, integration tests, edge cases.
 
 ### Step 3: Synthesize
 
-Pull it into a coherent plan: architecture overview, main components/modules/layers affected (not individual source files), data model changes, API shape, key decisions, testing strategy. Surface decisions that need user input with `AskUserQuestion` (batch up to 4, recommended option first, "Leave open" available). Prioritize decisions that affect the data model (hard to change later), have security implications, or impact other features.
+Pull it into a coherent plan: architecture overview, main components/modules/layers affected (not individual source files), data model changes, API shape, key decisions, testing strategy. Surface decisions that need user input with `AskUserQuestion` (batch up to 4, recommended option first, "Leave open" available). When the decision is how to handle an edge case, the options include accepting the gap as a `LIM` (§6.5, *Limitation vs. tracker issue*) and, when the simpler path is a deliberate limit, a `REQ` that states it. Prioritize decisions that affect the data model (hard to change later), have security implications, or impact other features.
+
+End the synthesis with the **inventory of new moving parts**: every route, column, table, state, job, queue, threshold, scheduled task and admin surface the approach creates, each with the AC or REQ it serves and, where one exists, the simpler alternative set aside and why. A part tied to no AC is removed, or the AC it serves is missing and goes to `/specify`. The inventory is shown for approval, not written into the spec: the `TECH` items and the code carry the result.
 
 ## Review before writing
 
-Present the full proposed `## Tech` section (the `TECH` items, then the supporting prose) and any concepts you intend to propose. Use `AskUserQuestion` to confirm: approve, adjust, or rethink. Iterate until approved.
+Before presenting, ask yourself directly: **is this over-designed, or does it carry complexity nothing needs? Would a simpler design meet every AC at the stated scale?** Go through the inventory part by part, then the states, options and abstractions the approach introduces, and remove what the answer removes. When presenting, say what you removed or simplified, and why what remains is needed.
+
+Present the full proposed `## Tech` section (the `TECH` items, then the supporting prose), the inventory of new moving parts, and any concepts you intend to propose. Use `AskUserQuestion` to confirm: approve, adjust, or rethink. Iterate until approved.
+
+## Answering review findings
+
+When you reframe in answer to `/review-spec` or `/review` findings, the smallest answer comes first: check the case can occur, then consider a `LIM`, an `AS`, a deliberate limit or removing what the finding is about, before adding a mechanism. When the answer adds moving parts, show the updated inventory with what this round added, so that the net cost of the reviews stays visible.
 
 ## Write the `## Tech` section
 
@@ -85,6 +100,8 @@ The log keeps logging fully offline-capable (respects [offline-first logging](..
 ```
 
 **What becomes an item.** Each choice the implementation must follow is a `TECH` item: a module boundary, a data shape, an API contract, a storage location, a library, an integration path. Apply the substitution test (§6.5, *Requirement vs. direction*): if another implementation could satisfy every REQ and AC while contradicting the statement, it is a direction and belongs here. If contradicting it would make an observable behavior wrong (a latency budget, an error the user sees), it is an AC: note it for `/specify` instead.
+
+**What stays with the implementation.** Values that nothing depends on are not directions: tuning parameters, polling intervals, internal headers, buffer and length limits, retry counts, log formats. Leave them to the code unless another component, an external system or an AC depends on the exact value. Each item is review surface: a detail framed here gets reviewed, questioned and reframed, for no gain to the user.
 
 **Items and IDs.** One decision per item, top-level only (no nested children, §8.1), no block constructs in the body: a schema or a snippet goes in the prose, and the item names it. Extend the existing `TECH-N` sequence from its highest number here or on the base branch; never renumber (§8.3). New items start `[ ]`: they turn `[x]` when the implementation applies them (`/implement`, `/sync`). To change an existing direction, do not rewrite it: mark it `[-]` with a resolution note (`→ Superseded by [TECH-5]: ...`) and add the new direction as a new item (§8.1).
 

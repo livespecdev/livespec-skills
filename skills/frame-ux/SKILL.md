@@ -27,15 +27,17 @@ If `$ARGUMENTS` names a feature, `Read` `features/**/{slug}.md`. Otherwise `Glob
 
 ## Analyze and propose
 
+The simplest interface that meets every AC wins. Each new screen, state, mode, option, setting, confirmation or component is something to design, build, test and explain to users, and it draws findings at every later review. Add one only when an AC needs it and the existing surfaces and patterns cannot serve it.
+
 ### Step 1: Quick direction check
 
-Present your high-level approach briefly: the key user flow (2-3 steps), the main patterns you will reuse from `ux/`, and any obvious concern. Use `AskUserQuestion` to confirm the direction before detailed work, folding clarifying questions into the same checkpoint.
+Start from the screens and patterns that already exist. Present your high-level approach briefly: the key user flow (2-3 steps), first what you reuse from `ux/` and the existing screens, then what is new, and any obvious concern. Use `AskUserQuestion` to confirm the direction before detailed work, folding clarifying questions into the same checkpoint.
 
 ### Step 2: Gap analysis (internal checklist)
 
-Work these through internally to ensure completeness; you do not present each one:
+Work these through internally to ensure completeness; you do not present each one. Each line is a question, and "nothing new is needed" is a valid answer.
 
-- **User flow**: happy path, entry/exit points, error states, edge cases (empty, loading, partial).
+- **User flow**: happy path, entry/exit points, error states, edge cases (empty, loading, partial). Design only the states that can occur: a state the code or another feature's verified `AS` rules out gets no treatment, and one that lasts a moment at the project's scale rarely needs its own.
 - **Information architecture**: where it lives, hierarchy, progressive disclosure, navigation.
 - **Interactions**: input methods, feedback, affordances, confirmation/undo for destructive actions.
 - **Content**: labels, help text, error messages, empty states.
@@ -43,7 +45,7 @@ Work these through internally to ensure completeness; you do not present each on
 
 ### Step 3: Synthesize
 
-Pull it into a coherent approach: flow summary (entry → steps → completion), key screens/states, patterns used from the design system, deviations with rationale, content strategy. Surface remaining decisions that affect implementation with `AskUserQuestion` (batch up to 4, 2-3 options with the recommended first, plus "Leave open"); defer minor polish.
+Pull it into a coherent approach: flow summary (entry → steps → completion), key screens/states, patterns used from the design system, deviations with rationale, content strategy. Surface remaining decisions that affect implementation with `AskUserQuestion` (batch up to 4, 2-3 options with the recommended first, plus "Leave open"); defer minor polish. When the decision is how to handle an edge case, the options include accepting the gap as a `LIM` (§6.5, *Limitation vs. tracker issue*).
 
 ## Mockups (optional, §11)
 
@@ -66,6 +68,8 @@ assets:
 Create one asset per key screen or state; do not over-produce. Reference them from the `## UX` prose.
 
 ## Review before writing
+
+Ask yourself directly: **is this over-designed, or does it carry complexity nothing needs? Would a simpler interface meet every AC?** Go through the new screens, states, modes, options, settings, confirmations and components one by one, and remove what the answer removes. When presenting, say what you removed or simplified, and why what remains is needed. When you reframe in answer to review findings, check first that the case can occur, then consider a `LIM` or removing what the finding is about, before adding a state or a control.
 
 Before touching the file, present the full proposed `## UX` section for review: the `UX` items (patterns, states, content, accessibility), the user flow and rationale, plus any assets you plan to create. Ask the user to approve, adjust, or rethink. Iterate until approved.
 
