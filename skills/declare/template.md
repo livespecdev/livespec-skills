@@ -1,15 +1,22 @@
 <!--
 Default declaration, used when the repository has no pull request template.
-An empty section reads "none" rather than being dropped.
+It serves the review of the diff: what to read first, what the diff does not show.
+An empty section reads "none" rather than being dropped, except the existing items
+changed line, dropped when there are none.
 -->
 
 ## What this change does, and why
 
-<!-- Two or three sentences. -->
+<!-- Two or three sentences. When the change touches more than a few files, the reading
+order: the files to read first, and those that can be skimmed. -->
 
 ## Specification
 
-<!-- Qualified IDs, as relative links: `slug#REQ-3`. -->
+<!-- Qualified IDs, as relative links: `slug#REQ-3`. Existing items changed: one line per
+existing item or concept whose text changes, with what changes in its meaning; the diff
+shows the text. -->
+
+⚠️ **Existing items changed**, read first:
 
 **Implemented by the code**: none
 
@@ -24,14 +31,20 @@ An empty section reads "none" rather than being dropped.
 
 **Questions settled or informed**: none
 
-⚠️ **Rewordings of an existing item**, read first: none
+## Decisions outside the spec
 
-**Choices the spec does not cover**: none
+<!-- Choices made during the work that the spec does not settle: a threshold, a library,
+a format, a case left aside. Each with its reason, and the option set aside when another
+was considered. A choice this change writes into the spec goes on its line under
+"Specification" instead. -->
+- none
 
 ## How to verify
 
-<!-- Commands run and their outcome, for the reviewer to rerun. -->
-- none
+<!-- What the pipeline does not show, with what was done and what happened: a check no
+committed test runs again, a manual check, a check the CI does not cover. The CI's own
+checks are not listed. -->
+- none beyond the CI
 
 ## Points of attention
 
