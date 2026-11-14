@@ -116,6 +116,8 @@ If framing established something reusable, that is a concept, not a feature note
 - A coding rule → `coding_standard`.
 - A newly integrated third-party service → `external_system` under `tech/`.
 
+Write a structuring choice with its reason, and with the alternative set aside when another option was considered: a reader who meets the rule later needs both to judge whether it still holds. In an `architecture_decision`, give each its own short paragraph or section, following the headings the sibling decision files already use (a concept body is free-form, §6.4). A decision with no alternative considered says nothing about alternatives.
+
 Propose the file under `tech/{type}/{slug}.md` and let the user confirm via the diff before writing. Then link it from the feature (`architecture_decision: [slug]`, `external_system: [slug]`, §9.2). Distinguish three things (§6.5): a feature-specific behavior is a REQ or AC, owned by `/specify`; a feature-specific implementation choice is a `TECH` item; a rule that applies elsewhere is a concept, linked from the feature. A `TECH` item MAY still say how this feature applies a concept, when that involves a choice of its own.
 
 ## Wrap up

@@ -76,7 +76,7 @@ Summarize what was reconciled: which ACs are now `[x]`, which notes were added, 
 
 Reflect on the implementation and identify reusable rules that emerged (§6.5):
 
-- A technical pattern other features should follow → `architecture_decision` or a `*_convention` type under `tech/`.
+- A technical pattern other features should follow → `architecture_decision` or a `*_convention` type under `tech/`. Write a structuring choice with its reason, and with the alternative set aside when another option was considered during implementation.
 - A limit or quantitative rule that constrains multiple features → `constraint` under `product/`.
 - A coding or API rule not yet documented → `coding_standard` / `api_convention`.
 - A new page, route, or full-screen flow the implementation introduced, in a project that keeps `ux/screen/` → a `screen` under `ux/` (§6.2), following the sections its sibling screen files already use (a concept body is free-form, §6.4), plus `links.screen` on the feature. A durable change to an existing surface is a proposed edit to its screen file; the acceptance criteria stay in the feature.
