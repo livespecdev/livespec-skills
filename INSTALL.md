@@ -64,6 +64,9 @@ You should see `livespec` enabled. Its skills become available as slash commands
 /scope
 /specify
 /frame-ux
+/describe-screen
+/review-screen
+/generate-screen
 /frame-tech
 /implement
 /finalize

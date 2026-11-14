@@ -77,6 +77,9 @@ A skill is a folder under `skills/` with a `SKILL.md` whose YAML frontmatter car
 | `scope` | Decompose natural-language intent into proposed features (and concepts to extract), then write them. |
 | `specify` | Author/refine a feature: summary, REQs, nested ACs, AS, Q, LIM. Writes the `.md` directly per §7–§8. |
 | `frame-ux` | Frame UX into `UX` items + supporting prose under `## UX`. Reads `ux/` concepts. Reuses existing screens and patterns first; asks itself whether the result is over-designed or needlessly complex before presenting it. |
+| `describe-screen` | Write or complete a screen page (`ux/screen/{slug}.md`) from any visual or descriptive input. Translates it into `ux/` concepts, cited without restating; a departure from a concept or an element no concept covers becomes a `Q-n`, never a default. Refuses inputs that show real confidential data. |
+| `review-screen` | Independent review of a screen page (`context: fork`, agent `reviewer`). Criterion: would two agents building from the same page build two different screens? Read-only. |
+| `generate-screen` | Render a screen from its page and the `ux/` concepts: `preview` (static HTML, git-ignored) or `code` (follows the project's `tech/` conventions). Iterates on the page, never on the render. `/implement` follows its code mode. |
 | `frame-tech` | Frame technical approach into `TECH` items + supporting prose under `## Tech`; explore the codebase; reads `tech/` concepts. Starts from the smallest change, filters options by the stated scale, shows an inventory of new moving parts tied to ACs, and asks itself whether the result is over-designed or needlessly complex before presenting it. |
 | `implement` | Work through ACs, write code, place `implements:` / `see-spec:` markers (§9.4). Checks `[x]` ACs as they pass; markers anchor code. |
 | `finalize` | Tests, CI/quality gate, commit. Delegates spec reconciliation to `sync`. |

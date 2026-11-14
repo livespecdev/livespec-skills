@@ -47,6 +47,9 @@ Invoke a skill with its slash command, or just describe what you want and let th
 | `/scope` | Decomposes natural-language intent into a plan of features to write or update (and concepts to extract), then writes them. |
 | `/specify` | Authors or refines one feature: summary, requirements, nested acceptance criteria, assumptions, questions. |
 | `/frame-ux` | Frames the user experience into the feature's `## UX` section, with optional mockup assets: reuses existing screens and patterns first, and checks the result for over-design before presenting it. |
+| `/describe-screen` | Writes or completes the page of a screen (`ux/screen/`) from a mockup, a screenshot, a sketch or notes, citing the project's UX concepts instead of restating them; every departure from a concept, and every element no concept covers, becomes an open question for the designer. |
+| `/review-screen` | Has an independent agent check a screen page: whatever would make two agents building from the same page build two different screens. Read-only. |
+| `/generate-screen` | Renders a screen from its page and the UX concepts, as a static preview to discuss, or as code that follows the project's tech conventions. Changes go into the spec, then the screen is generated again. |
 | `/frame-tech` | Frames the technical approach into the feature's `## Tech` section, grounded in the codebase: starts from the smallest change to the existing code, uses the project's stated scale to drop options, and lists every new moving part with the acceptance criterion it serves. |
 | `/implement` | Works through the acceptance criteria, writes code, places `implements:` / `see-spec:` markers, and checks ACs as they pass. |
 | `/finalize` | Adds tests, runs the project's quality gate, commits, and hands off to `/sync`. |
@@ -76,7 +79,7 @@ Each person runs the skills in their own Claude Code session, on their own branc
 | Who | Skills | Produces |
 |---|---|---|
 | Product (PM, founder) | `/scope`, `/specify`, `/review-spec` | Features with requirements and acceptance criteria, concepts proposed for review |
-| Design | `/frame-ux`, `/review-spec` | The `## UX` section of a feature, `ux/` concepts proposed |
+| Design | `/frame-ux`, `/describe-screen`, `/review-screen`, `/generate-screen`, `/review-spec` | The `## UX` section of a feature, screen pages and previews, `ux/` concepts proposed |
 | Development | `/frame-tech`, `/implement`, `/finalize`, `/declare`, `/review` | The `## Tech` section, the code with its markers, the pull request description |
 | Anyone, on someone else's work | `/review-spec`, `/review-pr`, `/spec-context` | Findings, never edits |
 

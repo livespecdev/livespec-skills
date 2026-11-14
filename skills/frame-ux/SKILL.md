@@ -67,7 +67,7 @@ assets:
     path: assets/log-completion/check-in.svg
 ```
 
-Create one asset per key screen or state; do not over-produce.
+Create one asset per key screen or state; do not over-produce. A mockup of a whole screen, rather than of what this feature changes on it, belongs to the screen page (`/describe-screen`).
 
 ## Review before writing
 
@@ -115,11 +115,11 @@ If you reused a `ux/` concept that is not yet linked, propose adding it to the f
 
 ## Screens
 
-When the project keeps `ux/screen/` files, treat them as the surfaces the feature lands on (§6.2):
+When the project keeps `ux/screen/` files, treat them as the surfaces the feature lands on (§6.2). A screen page is written or completed with `/describe-screen`: a mockup of a whole screen or of a durable zone goes there, and `## UX` keeps what is specific to the feature.
 
 - **Read before framing.** The screen file is where the surface is already described: how it is reached, who reaches it, what it is made of, and where it leads. Frame inside that, and name the part of the surface the feature touches instead of redescribing the page.
 - **Link the feature.** Every screen the feature acts on belongs in the feature's `links.screen` (§9.2). That link is what makes "which features live on this screen" readable in reverse (§9.3); never write a list of features into a screen file.
-- **New surface = new screen concept.** If framing introduces a page or a full-screen flow that did not exist, propose `ux/screen/{slug}.md` alongside the `## UX` section, and let the user confirm it via the diff. A concept body is free-form (§6.4): follow the sections the project's existing screen files already use rather than imposing a template, and where there is none yet, cover what the surface is, how it is reached, and how it connects to the rest.
+- **New surface = new screen concept.** If framing introduces a page or a full-screen flow that did not exist, propose `ux/screen/{slug}.md` alongside the `## UX` section (with `/describe-screen` when a mockup or a detailed description is at hand), and let the user confirm it via the diff. A concept body is free-form (§6.4): follow the sections the project's existing screen files already use rather than imposing a template, and where there is none yet, cover what the surface is, how it is reached, and how it connects to the rest.
 - **Screen change = proposed edit.** If framing changes a surface durably (a new region, a new state, a new navigation edge), propose the edit to the screen file. Feature-specific behavior stays in the feature: a screen file carries no acceptance criteria (§6.5).
 
 ## Propose new concepts, do not impose
