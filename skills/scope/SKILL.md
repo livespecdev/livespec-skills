@@ -49,7 +49,7 @@ If the repository has a codebase the spec should describe as it already is, that
 
 Decompose the intent into a flat list of entities to write:
 
-- **[NEW]** a new feature file under `features/{area}/{slug}.md`.
+- **[NEW]** a new feature file under `features/{area}/{slug}.md`. An area names a part of the product (a domain, a user goal) that outlives the work building it, never an epic, a sprint or a release; when an epic matches a part of the product, name the area after that part (§7.1).
 - **[UPDATE]** new REQs / ACs (or a `LIM` for a known, accepted limitation, §8.2) added to an existing feature.
 - **[CONCEPT]** a standing rule, domain object, or convention worth extracting as a concept under `product|ux|tech/` and linking from features. Surface these for review; do not assume them.
 

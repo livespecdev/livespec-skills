@@ -13,8 +13,9 @@ my-project/
 ├── ux/{type}/{slug}.md
 ├── tech/{type}/{slug}.md
 └── features/[{area}/]{slug}.md
-    └── [{area}/]assets/{slug}/  # Feature assets; `assets` is never an area
 ```
+
+An entity's assets sit in `assets/{slug}/` next to its file (`ux/screen/assets/{slug}/`, `features/[{area}/]assets/{slug}/`) and are referenced from the body: `![What it shows](assets/{slug}/file.svg)`. `assets` is never an area.
 
 The four top-level folders are **fixed and exhaustive**. Extensions go through sub-types, never new top-level folders.
 
@@ -35,7 +36,7 @@ mode: loose      # or strict
 |-------------|------------------------|------------------------------------------------------------|
 | `product/`  | `persona`              | User archetype.                                            |
 | `product/`  | `pain_point`           | User or business pain the product addresses.               |
-| `product/`  | `goal`                 | Outcome the product aims to deliver.                       |
+| `product/`  | `goal`                 | Outcome a persona seeks (not an organization objective).   |
 | `product/`  | `principle`            | Guiding belief.                                            |
 | `product/`  | `constraint`           | Standing limit or quantitative rule (incl. regulatory).    |
 | `product/`  | `entity`               | Durable domain object (User, Order, Invoice…).             |
@@ -87,7 +88,7 @@ links:
     requires: [auth-sign-in]
     triggers: [send-reminder]
     extends: [export-csv]
-assets:
+assets:                    # optional metadata; the body reference suffices
   - id: 019c5325-d453-760e-a970-396b261743b2
     type: wireframe        # or mockup, diagram, screenshot, reference
     title: Sign-in flow

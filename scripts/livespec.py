@@ -513,6 +513,9 @@ def load_project(root: Path) -> Project:
             # legitimately contain a segment named tmp/, build/, env/, ...
             if any(part in IGNORED_DIRS for part in rel_parts[:-1]):
                 continue
+            # A file inside an assets/ folder is never an entity file (§11.1).
+            if "assets" in rel_parts[:-1]:
+                continue
             area = "/".join(rel_parts[:-1]) if len(rel_parts) > 1 else None
             features.append(_as_feature(parse_doc(path, root), area))
 
@@ -524,6 +527,8 @@ def load_project(root: Path) -> Project:
         for path in sorted(base.rglob("*.md")):
             rel_parts = path.relative_to(base).parts
             if any(part in IGNORED_DIRS for part in rel_parts[:-1]):
+                continue
+            if "assets" in rel_parts[:-1]:
                 continue
             type_slug = rel_parts[0] if len(rel_parts) > 1 else ""
             concepts.append(_as_concept(parse_doc(path, root), root_dir, type_slug))

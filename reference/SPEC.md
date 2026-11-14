@@ -198,7 +198,7 @@ This is the minimal **core taxonomy** of v1.
 **Under `product/`:**
 - `persona`: A user archetype.
 - `pain_point`: A user or business pain the product addresses.
-- `goal`: An outcome the product aims to deliver.
+- `goal`: An outcome a persona seeks, which the product helps achieve. An objective of the organization behind the product (adoption, cost, compliance) is not a `goal` (§15 #020).
 - `principle`: A guiding belief or rule for product decisions.
 - `constraint`: A limit or quantitative rule imposed on the product. Covers scope, business, regulatory, and operational rules (e.g. *"daily transfer limit = €3,000"*, *"GDPR retention ≤ 90 days"*, *"the product never stores plaintext credentials"*). A constraint is a *standing rule* that multiple features must respect, distinct from a feature-specific `REQ` (§8) and from a `principle` (a belief; constraints are limits).
 - `entity`: A durable object of the business domain (e.g. `User`, `Order`, `Invoice`, `Policy`). Captures the entity's role in the product, its identity, its notable attributes, and its invariants, at the editorial level the domain warrants, not as a database schema. Features link to entities they manipulate via `links.entity` (§9.2).
@@ -418,13 +418,13 @@ If a candidate document would lose all readers' attention the day after merge, i
 
 ### 7.1 Directory layout
 
-A feature lives either directly under `features/{slug}.md` (no area) or under `features/{area}/{slug}.md` (grouped under an area). The `{area}` segment is an organizational grouping for related features (e.g. `features/authentication/sign-in-with-google.md`); it is OPTIONAL and carries no semantic meaning to LiveSpec: it only shapes how features are presented and located on disk.
+A feature lives either directly under `features/{slug}.md` (no area) or under `features/{area}/{slug}.md` (grouped under an area). The `{area}` segment is an organizational grouping for related features (e.g. `features/authentication/sign-in-with-google.md`); it is OPTIONAL and carries no semantic meaning to LiveSpec: it only shapes how features are presented and located on disk. An area SHOULD name a part of the product (a domain, a user goal) that outlives the work building it. It SHOULD NOT mirror a unit of work such as an epic, a sprint or a release (§1); when an epic matches a part of the product, the area is named after that part.
 
 A feature's area is derived from its file path: the path segments between `features/` and the file, joined by `/`, or empty if the file sits directly under `features/`.
 
 Areas MAY nest one level (e.g. `features/billing/invoicing/generate-pdf.md`). Deeper nesting is reserved for a future RFC.
 
-**Reserved name.** `assets` is reserved for feature asset folders (§11.1) and MUST NOT be used as an area name. A **feature file** is any `.md` file under `features/`, at most two area levels deep, that is not inside an `assets/` directory. Wherever this spec writes `features/**/{slug}.md`, it means the feature file with that slug.
+**Reserved name.** `assets` is reserved for asset folders (§11.1) and MUST NOT be used as an area name. A **feature file** is any `.md` file under `features/`, at most two area levels deep, that is not inside an `assets/` directory. Wherever this spec writes `features/**/{slug}.md`, it means the feature file with that slug.
 
 **Slug-area collision.** A feature slug MUST NOT collide with the name of a sibling area. For example, `features/billing.md` and `features/billing/invoice.md` MUST NOT coexist: to a human reader, `billing` is ambiguously both a feature and an area. This rule is mechanical (a linter can check it without judgment) and the fix is trivial (rename one or the other). Tools MUST report this as a lint error.
 
@@ -909,31 +909,34 @@ See §15 #015 for the design question being deferred.
 
 ## 11. Assets
 
-Assets (images, wireframes, diagrams) are stored on disk and referenced from the feature's frontmatter.
+Assets (images, wireframes, mockups, diagrams) are files stored next to the concept or feature that uses them and referenced from its body.
 
 ### 11.1 Storage layout
 
-A feature's assets live in an `assets/{feature-slug}/` subdirectory **next to the feature file**: at the same directory level, whether the feature sits directly under `features/` or under an area:
+An entity's assets live in an `assets/{slug}/` subdirectory **next to its file**, where `{slug}` is the entity's slug:
 
 ```
 features/
 ├── {feature-slug}.md                 # Feature with no area
 ├── assets/{feature-slug}/
-│   ├── wireframe.svg
-│   └── flow-diagram.png
+│   └── flow-diagram.svg
 └── {area}/
     ├── {feature-slug}.md             # Feature grouped under an area
     └── assets/{feature-slug}/
         └── mockup.png
+ux/screen/
+├── {screen-slug}.md                  # Concept
+└── assets/{screen-slug}/
+    └── layout.svg
 ```
 
-Asset files MAY be any media format.
+Asset files MAY be any media format. A file inside an `assets/` directory is never an entity file. Moving an entity together with its `assets/{slug}/` folder keeps every relative path valid.
 
-An asset `path` is relative to the directory containing the feature file, so it starts with `assets/{feature-slug}/`. Moving a feature together with its `assets/{feature-slug}/` folder to another area therefore keeps every path valid.
+### 11.2 Referencing an asset
 
-### 11.2 Frontmatter declaration
+An asset is referenced from the body by a Markdown image or link with a relative destination, e.g. `![Sign-in modal and its two exits](assets/sign-in/wireframe.svg)`. That reference is sufficient: no frontmatter declaration is required. An image SHOULD carry alt text that says what it shows. An asset illustrates the text: writers SHOULD NOT show in an asset a rule the text does not state.
 
-Each asset MUST be declared in the feature's frontmatter:
+A feature MAY also describe its assets in its frontmatter, for tools that index them:
 
 ```yaml
 assets:
@@ -952,7 +955,7 @@ assets:
 | `description` | string | No       | Short description for accessibility and search.    |
 | `path`        | string | Yes      | Path to the asset file, relative to the directory containing the feature file. |
 
-> **Future:** External asset URLs (Figma, Loom, Miro) are not in v1. See §15.
+> **Future:** A link to an external URL (a Figma frame, a Loom video) is ordinary Markdown (§9.5). Declaring such URLs as assets is not in v1. See §15.
 
 ---
 
@@ -1066,6 +1069,7 @@ These are known limitations or undecided design points. Each will be addressed i
 | 017 | Compiled artifacts: should LiveSpec standardize how tools generate aggregated views (per-type aggregations, AI-consumption bundles), or leave this entirely to tools? |
 | 018 | Evolution-oriented feature relations: `requires`, `triggers`, `extends` are now in v1 (§7.2). Should `replaces` / `supersedes` (which describe evolution *over time*) be added in a future minor version, or are they project-management concerns excluded by §1? |
 | 019 | Spec item body change tracking: should LiveSpec define a substantive-vs-editorial diff convention for spec item bodies, beyond what `git` provides? |
+| 020 | Organization-level product concepts: should the objectives of the organization behind the product (`business_goal`) and the users' work independent of the product (`activity`) become core types? Extension types until a second project confirms the pattern |
 
 ---
 

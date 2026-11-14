@@ -33,7 +33,7 @@ A feature ships in a PR with verifiable acceptance criteria and stays conceptual
 - "Full-text search across documents" → feature.
 - "We index PDFs" → a REQ within that feature.
 - "Results highlight matching terms" → an AC.
-- "Search" → an area (a `features/search/` folder), not a feature.
+- "Search" → an area (a `features/search/` folder), not a feature. An area names a part of the product, never a unit of work such as an epic or a sprint (§7.1).
 
 If what was described is really a behavior of an existing feature, add a REQ or AC there instead of creating a new file (the §6.5 feature-vs-spec-item frontier: prefer spec item first, extract later). If it is a standing rule that applies across features, it is a concept (§6.5), propose it under `product|ux|tech/` and link it, do not bury it as a REQ.
 

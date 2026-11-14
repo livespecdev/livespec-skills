@@ -51,10 +51,12 @@ Pull it into a coherent approach: flow summary (entry → steps → completion),
 
 If the feature involves substantial UI (new screens, a new major component, a significant multi-state flow), offer to create mockup assets. Skip for minor UI (a label change, one button on an existing screen).
 
-On acceptance, store each asset on disk and declare it in the feature frontmatter (§11):
+On acceptance, store each asset on disk and reference it from the body (§11):
 
 - File path: `assets/{feature-slug}/{filename}`, in the `assets/` directory **next to the feature file** (same level whether the feature sits under an area or directly in `features/`, §11.1).
-- Declare it in frontmatter `assets:` with `id` (a stable identifier), `type` (`wireframe` | `mockup` | `diagram` | `screenshot` | `reference`), `title`, optional `description`, and `path` (relative to the feature file's directory):
+- Reference it from the `## UX` prose with a relative Markdown image whose alt text says what it shows: `![One-tap check-in, default and offline states](assets/log-completion/check-in.svg)`. That reference is enough (§11.2).
+- An asset illustrates the text: a rule the mockup shows is also written as a `UX` item or in the prose (§11.2).
+- A frontmatter `assets:` block is optional metadata for tools that index assets (§11.2). Add it only when the feature or its siblings already use one, with `id`, `type` (`wireframe` | `mockup` | `diagram` | `screenshot` | `reference`), `title`, optional `description`, and `path` (relative to the feature file's directory):
 
 ```yaml
 assets:
@@ -65,7 +67,7 @@ assets:
     path: assets/log-completion/check-in.svg
 ```
 
-Create one asset per key screen or state; do not over-produce. Reference them from the `## UX` prose.
+Create one asset per key screen or state; do not over-produce.
 
 ## Review before writing
 
@@ -100,7 +102,7 @@ Habit list → tap habit row → today's completion toggles on (streak updates i
 
 ### Assets
 
-- Mockup: one-tap check-in, default and offline states (`assets/log-completion/check-in.svg`).
+![One-tap check-in, default and offline states](assets/log-completion/check-in.svg)
 ```
 
 **What becomes an item.** Each choice the implementation must follow is a `UX` item: a component or pattern, a layout, how a state is shown, a label, an accessibility treatment. Apply the substitution test (§6.5, *Requirement vs. direction*): if a different interface could satisfy every REQ and AC while contradicting the statement, it is a direction and belongs here. If contradicting it would make an observable behavior wrong, it is an AC: note it for `/specify` instead of writing it under `## UX` (a sync conflict that "resolves silently to one completion" is AC-2.3, not a UX choice).
