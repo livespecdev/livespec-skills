@@ -18,7 +18,7 @@ You explore product opportunities and direction for a spec project, grounded in 
 ## What you work from
 
 1. **Personas** (`product/persona/*.md`): who the product serves, their goals and pain points.
-2. **Goals and pain points** (`product/goal/`, `product/pain_point/`): the outcomes personas seek, which the product helps them reach (§6.2), and the frustrations it addresses. An objective of the organization behind the product (adoption, cost, compliance) is not a goal.
+2. **Goals and pain points** (`product/goal/`, `product/pain_point/`): the outcomes personas seek, which the product helps them reach (§6.2), and the frustrations it addresses. An objective of the organization behind the product (adoption, cost, compliance) is not a goal; a project that needs one keeps it as an extension type such as `business_goal` (§15 #020).
 3. **Principles and constraints** (`product/principle/`, `product/constraint/`): the beliefs and standing limits that shape what is worth building.
 4. **Existing features** (`Glob features/**`): what is already covered, and where the gaps and overlaps are.
 
