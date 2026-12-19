@@ -80,19 +80,24 @@ A `REQ` is a top-level checkbox in `## Requirements`, at 0-space indent:
 
 Each REQ:
 
-- **Captures one distinct functional need**, solution-agnostic (the need, not the implementation).
+- **Captures one distinct functional need**, solution-agnostic (the need, not the implementation), in one sentence that names who acts or what triggers the behavior.
+- **Leaves the values to its ACs.** A REQ carries a literal value only when the value is the rule ("A search holds at most 16 words").
 - **Describes observable behavior.** A business analyst should understand it from outside the system, through the UI, API responses, or observable effects. Internal schemas, class names, and endpoints belong in `## Tech` (via `/frame-tech`), not in a REQ. The exception is infrastructure features where the internal system is the product (e.g. "the API returns 429 when the rate limit is exceeded").
 
 Avoid: "Add a checkbox button" (UI solution), "Use the X library" (implementation), "Make it fast" (not observable, and unmeasurable), "Add a `streak` column" (internal schema).
 
 ### Acceptance criteria (§8.1, §8.3)
 
-An `AC` is nested **exactly one level (2 spaces)** under its parent REQ; the parent is determined structurally by indentation, no explicit reference (§8.2). AC IDs follow the nesting: `AC-{req}.{n}` (§8.3). Each AC is outcome-focused and testable (clear pass/fail). Cover the happy path, plus edge cases, validation, and error states as separate ACs where they matter:
+An `AC` is nested **exactly one level (2 spaces)** under its parent REQ; the parent is determined structurally by indentation, no explicit reference (§8.2). AC IDs follow the nesting: `AC-{req}.{n}` (§8.3). **An AC is one case in which its parent REQ is checked, not further detail about it** (§6.5, *Requirement vs. acceptance criterion*). It states a condition and its observable outcome, with the values that make it checkable (clear pass/fail). When the REQ is a transformation, give an input and its output. Together, the ACs of a REQ are its acceptance test. Cover the happy path, plus edge cases, validation, and error states as separate ACs where they matter, each written as a case of the parent REQ *"A user exports their data as CSV"*:
 
-- Happy path: "User can download a CSV containing all their data."
-- Edge case: "Export works when the user has zero items."
-- Validation: "An export with no permission is rejected with a clear message."
-- Error: "A failed export explains what went wrong and how to retry."
+- Happy path: "Exporting a list of 3 items downloads a CSV with a header row and 3 rows."
+- Edge case: "Exporting an empty list downloads a CSV with the header row only."
+- Validation: "A user without the export permission sees no export action."
+- Error: "When the export fails, a message says so and offers to retry; nothing is downloaded."
+
+**Membership test.** Before nesting a statement under a REQ, check that it is a case of the REQ's sentence. If it has its own trigger, its own actor or its own outcome, or if a reader could want it without the parent, it is a REQ of its own. A REQ whose ACs fall into groups answering different questions (creating, listing, deleting) is several REQs.
+
+**Form.** One fact per AC. An AC does not restate its REQ, and a REQ does not hold the values its ACs give. A REQ MAY have no AC when its sentence is already a single checkable case. Neither carries the reason for the behavior (prose under the section) nor how the code produces it (`## Tech`). The exact wording of a label or message is a `UX` item (§6.5): the AC says what the user learns ("a message says the export failed"), `/frame-ux` fixes the words.
 
 Deeper nesting (`AC-1.1.1`) is invalid; if a REQ wants sub-structure, split it into multiple REQs (§8.1). AC bodies may use inline formatting but no block constructs (no headings, code fences, tables); elaboration goes to `## Tech` or `## UX` (§8.1).
 
@@ -100,7 +105,7 @@ Deeper nesting (`AC-1.1.1`) is invalid; if a REQ wants sub-structure, split it i
 
 - `AS` items in `## Assumptions`: what the spec relies on, to be flagged if invalidated.
 - `Q` items in `## Questions`: unresolved questions (but prefer to resolve them now, see below).
-- `LIM` items in `## Limitations`: known, accepted gaps between what the feature should do and what it does today, in the present tense. Never a task, never a bug scheduled for a fix (that goes in the issue tracker, §8.2).
+- `LIM` items in `## Limitations`: known, accepted gaps between what the feature should do and what it does today, in the present tense, including a case a reader would legitimately expect to be handled and that is not ("A network failure while the list loads shows no message"). Never a task, never a bug scheduled for a fix (that goes in the issue tracker, §8.2).
 
 ### Resolve questions immediately
 
@@ -132,6 +137,12 @@ links:
 - Orphaned AC: every AC sits under a REQ by indentation.
 - Implementation leaking in: schema, endpoints, class names in REQs/ACs → move to `## Tech`.
 - Vague AC: "Works well" → a specific observable outcome.
+- Hidden REQ: an AC with its own trigger or outcome, that the REQ's sentence does not cover → its own REQ.
+- Overloaded REQ: values, cases or exceptions in the REQ sentence that its ACs repeat → keep the rule in the REQ, the cases in the ACs.
+- Double AC: two independent facts in one AC → two ACs.
+- Rationale or mechanism in a REQ or AC ("because the code…") → prose, `## Tech`, or nowhere.
+- Exact wording or accessibility treatment in an AC → keep the obligation in the AC, the choice in `## UX`; never both.
+- Rule already stated in another feature → reference it (`[feature-slug#REQ-3]`) instead of restating it.
 - Missing "why": link a persona or pain point.
 
 ## Write or propose

@@ -47,7 +47,7 @@ mode: loose      # or strict
 | `ux/`       | `screen`               | Durable interface surface (route, regions, states).        |
 | `tech/`     | `coding_standard`      | Coding rule or convention.                                 |
 | `tech/`     | `architecture_decision`| Architectural choice and rationale.                        |
-| `tech/`     | `external_system`      | Third-party system the product integrates with.            |
+| `tech/`     | `external_system`      | System the product integrates with but does not build.     |
 
 Recommended extension namespaces: `{concern}_convention` (e.g. `api_convention`), `{concern}_pattern` for UX.
 
@@ -135,6 +135,8 @@ Checkbox states: `[ ]` open, `[x]` done, `[-]` cancelled. AC nesting is **exactl
 
 **Requirement or direction?** `REQ` / `AC` say *what* the feature does; `UX` / `TECH` say *how* this feature is built to do it. Test: could another implementation satisfy every REQ and AC while contradicting the statement? Yes: direction. No: AC. A direction that applies beyond the feature is a concept (`ux_pattern`, `coding_standard`, `architecture_decision`), linked from the feature. A changed direction is a new item; the old one goes `[-]` with `→ Superseded by [TECH-3]: ...`.
 
+**Requirement or acceptance criterion?** A `REQ` states one need or rule; an `AC` states one case in which it is checked (a condition and its outcome, with values). Test: is the statement a case of its parent's sentence? Yes: AC. It has its own trigger, actor or outcome: REQ. One fact per AC; no value in the REQ that its ACs give; no rationale or mechanism in either. A behavior is stated once, in the feature that owns it, and referenced elsewhere. Exact wording shown to users is a `UX` item; the `AC` says what the user learns.
+
 **IDs are file-scoped and immutable.** Never reuse or renumber. An AC's prefix is its parent REQ's number (`AC-3.1` under `REQ-3`).
 
 Inline references: `[REQ-3]` (same file), `[feature-slug#REQ-3]` (cross-feature).
@@ -208,7 +210,7 @@ Marker = verb + `:` + space(s) + `{feature-slug}#{spec-item-id}`, optionally fol
 - **No** features for migrations, upgrades, refactors: those are tasks. Document the *target state* as a REQ in an existing feature or a `tech/` concept.
 - **No** `status` field, assignees, due dates, kanban states. Progress lives in checkbox states (`[ ]` → `[x]`) and external trackers.
 - **No** "ephemeral implementation context" in `## Tech` ("I'm here, next step is X"). That belongs in PR descriptions or task trackers.
-- **No** bug tracking. `LIM` records a known limitation the software has today, accepted for now (`LIM-1: Two collaborators marking the same todo done within seconds produce two completion events`). A defect scheduled for a fix goes in the tracker. Never phrase a `LIM` as a task.
+- **No** bug tracking. `LIM` records a known limitation the software has today, accepted for now (`LIM-1: Two collaborators marking the same todo done within seconds produce two completion events`). A defect scheduled for a fix goes in the tracker. A case a reader would expect to be handled and that is not is a `LIM` too. When specifying existing software, observed but unintended behavior is a `LIM`, never a `REQ`. Never phrase a `LIM` as a task.
 - **No** tasks as directions: `TECH-1: Search uses tsvector`, not `TECH-1: Add a tsvector index`.
 
 ### Don't confuse types

@@ -92,7 +92,7 @@ Before touching the file, present the full proposed `## UX` section for review: 
 - [ ] UX-2: The toggle is optimistic: the row shows the new state before the write confirms, per [optimistic update](../../ux/ux_pattern/optimistic-update.md).
 - [ ] UX-3: A logged-but-unsynced completion shows an offline-pending badge labelled "Not synced yet", cleared on sync.
 - [ ] UX-4: With no habits yet, the list shows the create-habit call to action in place of rows.
-- [ ] UX-5: The toggle is reachable by keyboard and exposes its checked state to screen readers; the pending badge is announced, not conveyed by color alone.
+- [ ] UX-5: The toggle is a native checkbox labelled with the habit name; the pending badge shows its text next to its color.
 
 The check-in has to feel instant even offline, so nothing waits on the network. It reuses the existing list-row and toast patterns; the pending badge is the only new element.
 
@@ -106,6 +106,8 @@ Habit list → tap habit row → today's completion toggles on (streak updates i
 ```
 
 **What becomes an item.** Each choice the implementation must follow is a `UX` item: a component or pattern, a layout, how a state is shown, a label, an accessibility treatment. Apply the substitution test (§6.5, *Requirement vs. direction*): if a different interface could satisfy every REQ and AC while contradicting the statement, it is a direction and belongs here. If contradicting it would make an observable behavior wrong, it is an AC: note it for `/specify` instead of writing it under `## UX` (a sync conflict that "resolves silently to one completion" is AC-2.3, not a UX choice).
+
+Text and accessibility split along the same line (§6.5). The AC states what the user learns ("a message says the habit could not be saved"); the `UX` item fixes the words ("the message reads «Not saved. Try again.»"). The AC states the accessibility obligation ("the toggle can be operated from the keyboard and exposes its state"); the `UX` item records the treatment chosen to meet it ("the toggle is a native checkbox labelled with the habit name"). When an AC already states the obligation, do not restate it as a `UX` item: write only the choice. A statement written both as an AC and as a `UX` item drifts.
 
 **Items and IDs.** One decision per item, top-level only (no nested children, §8.1), no block constructs in the body. Extend the existing `UX-N` sequence from its highest number here or on the base branch; never renumber (§8.3). New items start `[ ]`: they turn `[x]` when the implementation applies them (`/implement`, `/sync`). To change an existing direction, do not rewrite it: mark it `[-]` with a resolution note (`→ Superseded by [UX-6]: ...`) and add the new direction as a new item (§8.1).
 

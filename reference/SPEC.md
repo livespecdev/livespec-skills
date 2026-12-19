@@ -213,7 +213,7 @@ This is the minimal **core taxonomy** of v1.
 **Under `tech/`:**
 - `coding_standard`: A coding rule or convention.
 - `architecture_decision`: An architectural choice and its rationale.
-- `external_system`: A third-party system or service the product integrates with (e.g. a payment provider, a CRM, a mainframe, a partner API, a managed message broker). Captures what the system is, the integration boundary, and the failure model, not its internal implementation. Features link to external systems they integrate with via `links.external_system` (§9.2).
+- `external_system`: A system or service the product integrates with but does not build: a third-party product (e.g. a payment provider, a CRM, a managed message broker), or a system that another team owns and evolves on its own schedule (e.g. a mainframe, a partner API, another service of the same organization). Captures what the system is, the integration boundary, and the failure model, not its internal implementation. The interface between parts of the product itself is not an external system: it is recorded by `TECH` items, by an `api_convention`, or in the code. Features link to external systems they integrate with via `links.external_system` (§9.2).
 
 #### Naming convention for type slugs
 
@@ -356,6 +356,52 @@ Symptoms that point to **spec item**:
 
 When in doubt, prefer **spec item first, extract later**: a REQ is cheap to add and easy to promote to a sibling feature once scope justifies it. Premature feature splitting fragments the spec; consolidating later is harder than splitting later.
 
+#### Requirement vs. acceptance criterion
+
+Inside `## Requirements`, a statement could plausibly be written as a new `REQ` or as an `AC` under an existing one. **A requirement states one need or rule of the feature; an acceptance criterion states one case in which that requirement is checked.** Together, the ACs of a REQ are its acceptance test: when every one of them passes, the requirement holds. An AC is a case of its parent, not a place for further detail about it.
+
+The deciding question is **membership**: is the statement a case of its parent's sentence, or would it be true or false whatever that sentence says? If it is a case (a condition, a value, a boundary, an exception, or a failure of the same need), it is an `AC`. If it has its own trigger, its own actor, or its own outcome, or if a reader could want it without wanting the parent, it is a `REQ` of its own.
+
+Symptoms that point to a **separate `REQ`**:
+
+- The parent's sentence does not mention what the statement checks.
+- The statement starts from another user action or system event than its parent.
+- Removing the parent would leave the statement meaningful.
+- The ACs of one REQ fall into groups that answer different questions (creating, listing, deleting): each group is a requirement.
+
+Symptoms that point to an **`AC`**:
+
+- The statement cannot be checked without the parent's context.
+- It gives a value, a boundary, an exception, or a failure of a need the parent already states.
+
+Writers SHOULD follow these rules of form:
+
+- A `REQ` states the need or the rule in one sentence, naming who acts or what triggers the behavior. It carries no literal value unless the value is the rule (*"A search holds at most 16 words"*).
+- An `AC` states one case: a condition and its observable outcome, with the values that make it checkable. When the rule is a transformation, an input and its output is the clearest form (*"`cat OR dog` is sent as `cat|dog`"*).
+- One AC checks one fact. Two independent facts are two ACs.
+- An AC does not restate its parent, and a REQ does not carry the values its ACs give.
+- A REQ MAY have no AC when its sentence is already a single checkable case.
+- Neither carries the reason for the behavior nor the way the code produces it. The rationale goes in free-form prose under the section, the mechanism in a `TECH` item, the history of a decision in a resolution note (§8.1).
+- A behavior is stated once, in the feature that owns it. Another feature that relies on it references it (`[feature-slug#REQ-3]`, §8.1) instead of restating it: two copies of a rule drift apart.
+
+```markdown
+<!-- The REQ holds everything; one AC repeats it, the other belongs to another need -->
+- [ ] REQ-1: The user creates versions, numbered V1, V2, V3 in order, and sees them newest first.
+  - [ ] AC-1.1: Versions are numbered V1, V2, V3.
+  - [ ] AC-1.2: The history lists versions from newest to oldest.
+
+<!-- One need per REQ, one case per AC -->
+- [ ] REQ-1: The user freezes the current version when they decide to.
+  - [ ] AC-1.1: Freezing V2 adds V2 to the history and opens V3 with the same content.
+  - [ ] AC-1.2: A double click freezes one version only.
+  - [ ] AC-1.3: When freezing fails, no version is added and a message says so.
+- [ ] REQ-2: The user browses the versions of the project.
+  - [ ] AC-2.1: The history lists the versions from newest to oldest, each with its number and date.
+  - [ ] AC-2.2: A project with only V1 shows a history of one version.
+```
+
+These rules are editorial: no conformance level (§14) requires a tool to check them.
+
 #### Requirement vs. direction
 
 Inside a feature, a statement about the interface or the implementation could plausibly be written as an `AC` (*"the badge has a tooltip"*) or as a `UX` / `TECH` direction (*"the badge uses the design-system `Tooltip`, opened on hover and on keyboard focus"*). **A requirement states what the feature does; a direction states how this feature is built to do it.** Requirements and acceptance criteria are the acceptance contract of the feature. Directions record the design and implementation choices made for it, among several that would satisfy the same contract.
@@ -374,6 +420,13 @@ Symptoms that point to **`UX` / `TECH`**:
 - A reviewer could reasonably have chosen otherwise, and the item exists so that the choice is not re-litigated or silently undone.
 - It would change in a redesign or a refactor that leaves the feature's behavior intact.
 
+Two kinds of statement often sit on this frontier:
+
+- **Text shown to users.** The `AC` states what the user learns (*"a message says that the period is invalid"*). The exact wording is a `UX` item, unless the wording itself is required, as for a legal notice or a term fixed by a `glossary_term`.
+- **Accessibility.** The obligation is an `AC`, or a `constraint` when it holds across features (*"the account menu opens from the keyboard and tells a screen reader whether it is open"*). The treatment chosen to meet it is a `UX` item (*"the avatar's accessible name is the user's full name"*).
+
+A statement SHOULD NOT be written both as an `AC` and as a `UX` item. When the two overlap, the observable obligation stays in the `AC` and the choice in the `UX` item.
+
 A direction that holds beyond this feature (it pre-existed it, or other features must follow it too) is a concept (`ux_pattern`, `design_principle`, `coding_standard`, `architecture_decision`, or an extension type), per *Concept vs. spec item* above. The feature links to the concept instead of restating it. A `UX` or `TECH` item MAY still record how this feature applies the concept, when that application involves a choice of its own.
 
 #### Limitation vs. tracker issue, constraint, or assumption
@@ -383,6 +436,10 @@ A `LIM` records a gap between what the feature should do and what it does, accep
 - **A defect to fix** goes in the issue tracker. It becomes a `LIM` only if the team decides to live with it, or if a reader of the spec would otherwise rely on behavior the software does not have.
 - **A deliberate, standing limit** (*"a list holds at most 500 todos"*) is not a gap: it is the intended behavior, a `REQ` or a `constraint` concept.
 - **An unverified belief** the spec relies on is an `AS`. A `LIM` is known to be true of the software today.
+
+A `LIM` also records a case that a reader could legitimately expect the feature to handle and that it does not handle (*"A network failure while the list loads shows no message: the loading indicator stays on screen"*). Stating it keeps a reader, or an agent, from assuming the case is covered.
+
+When a spec is written by describing software that already exists, behavior that is observed but was not intended (a side effect, an inconsistency, a defect nobody has scheduled) SHOULD be recorded as a `LIM`, not as a `REQ` or an `AC`. Requirements are read as behavior to keep: a defect written as a `REQ` becomes a behavior that the next implementation is asked to reproduce.
 
 #### Illustrative examples
 
@@ -405,6 +462,8 @@ A `LIM` records a gap between what the feature should do and what it does, accep
 | *"Search results show in a dropdown panel navigable with the arrow keys."* | `UX` in the search feature       | A choice among several valid result presentations; contradicting it leaves the search REQs satisfied.       |
 | *"Search uses PostgreSQL full-text search (`tsvector`) for v1."*           | `TECH` in the search feature     | An implementation choice specific to this feature; the latency REQ would hold with another engine.         |
 | *"A query that times out shows a fallback message after 2s."*              | `AC` in the search feature       | Observable behavior: an implementation that contradicts it is defective, whatever the stack.               |
+| *"The empty result list reads 'No result found'."*                         | `UX` in the search feature       | The exact wording is a choice; the `AC` states that the user is told no result matched.                    |
+| *"A network failure while results load shows no message."*                 | `LIM` in the search feature      | A case a reader would expect to be handled and that is not: stating it keeps anyone from relying on it.     |
 
 **Boundary rule (both directions).** If, while writing a feature, you state a rule that *would clearly apply elsewhere*, stop and write it as a concept first, then link from the feature. Conversely, if a "concept" you're writing has acceptance criteria, a deliverable scope, and would observably advance the product when implemented, you're writing a feature: move it to `features/`.
 
@@ -660,7 +719,7 @@ Tools MAY render these as navigable links and use them to build a reverse-refere
 | Type  | Name                  | Position                            | Purpose                                              |
 |-------|-----------------------|-------------------------------------|------------------------------------------------------|
 | `REQ` | Requirement           | Top-level in `## Requirements`      | Functional/behavioral requirement of the feature.    |
-| `AC`  | Acceptance Criterion  | Nested under a REQ (2-space indent) | Specific testable condition for its parent REQ.      |
+| `AC`  | Acceptance Criterion  | Nested under a REQ (2-space indent) | One case in which its parent REQ is checked (§6.5).  |
 | `AS`  | Assumption            | Top-level in `## Assumptions`       | Assumption the spec relies on; flag if invalidated.  |
 | `Q`   | Question              | Top-level in `## Questions` (feature or concept, §6.4) | Unresolved question that blocks or shapes the spec.  |
 | `LIM` | Known limitation      | Top-level in `## Limitations`       | Known, accepted gap between what this feature should do and what it does today. |

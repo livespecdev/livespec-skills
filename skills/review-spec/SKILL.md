@@ -84,10 +84,13 @@ The REQs and ACs are the acceptance contract (§6.5, *Requirement vs. direction*
 The format's editorial rules (§6.5, §7.5). Name the test that fails.
 
 - **Requirement vs. direction**: apply the substitution test. An AC that names a component, a library or a data shape is a `UX` or `TECH` direction; a direction whose violation would make some observable behavior wrong is an AC.
+- **Requirement vs. acceptance criterion**: apply the membership test. An AC that is not a case of its REQ's sentence (its own trigger, actor or outcome) is a REQ of its own; a REQ whose ACs answer different questions is several REQs; a REQ that is only a value or a case of another one is an AC there. Report also a REQ that holds the values its ACs repeat, an AC that checks two independent facts, and a reason or a mechanism written inside a REQ or an AC.
+- **AC vs. `UX` on text and accessibility**: the exact wording of a message, or the accessibility treatment chosen, written as an AC belongs to `## UX`; the same statement written both as an AC and as a `UX` item is a duplicate.
+- **One owner per behavior**: the same behavior stated in two features. Name the feature that owns it; the other references it. When the two statements disagree, the finding is a contradiction, to decide, not a duplicate.
 - **Feature vs. spec item**: a feature that only makes sense inside another one is a REQ there; a REQ with its own audience, value and shippability is a feature.
 - **Concept vs. feature**: a feature with no possible acceptance criteria describes a standing rule; a concept file with acceptance criteria is a feature.
 - **Granularity**: run the five smell tests of §7.5 (one sentence, single narrative, shared audience, independent PR, external reference), in both directions: a bundle to split, or a premature split to merge. Length alone is not a finding.
-- **`LIM` vs. its neighbors**: a deliberate limit is a REQ or a `constraint`; an unverified belief is an `AS` (§6.5).
+- **`LIM` vs. its neighbors**: a deliberate limit is a REQ or a `constraint`; an unverified belief is an `AS` (§6.5); a case a reader would expect to be handled and that is not, left unstated, is a missing `LIM`.
 
 ## 4. The framing
 
