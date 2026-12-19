@@ -464,6 +464,8 @@ When a spec is written by describing software that already exists, behavior that
 | *"A query that times out shows a fallback message after 2s."*              | `AC` in the search feature       | Observable behavior: an implementation that contradicts it is defective, whatever the stack.               |
 | *"The empty result list reads 'No result found'."*                         | `UX` in the search feature       | The exact wording is a choice; the `AC` states that the user is told no result matched.                    |
 | *"A network failure while results load shows no message."*                 | `LIM` in the search feature      | A case a reader would expect to be handled and that is not: stating it keeps anyone from relying on it.     |
+| *"The user guide shipped with the product documents a search operator that the product rejects."* | `LIM` in the search feature | The guide is part of what users get: a user who follows it meets the gap.                                  |
+| *"The user guide and the code disagree on how quoted words are matched; nobody knows which one is right."* | `Q`, stating both sources | A decision to take, not a fact of the software. Once answered, it becomes a `REQ`, a `LIM` or a fix of the guide. |
 
 **Boundary rule (both directions).** If, while writing a feature, you state a rule that *would clearly apply elsewhere*, stop and write it as a concept first, then link from the feature. Conversely, if a "concept" you're writing has acceptance criteria, a deliverable scope, and would observably advance the product when implemented, you're writing a feature: move it to `features/`.
 
@@ -729,6 +731,16 @@ Tools MAY render these as navigable links and use them to build a reverse-refere
 **AC linkage.** An AC's parent REQ is determined **structurally** by markdown list nesting: no explicit reference is needed. An AC that is not nested under a REQ is a lint error.
 
 **REQ done semantics.** A REQ marked `[x]` while one or more of its ACs are still `[ ]` is permitted but is a lint warning. Teams may legitimately consider a REQ "done enough" when non-critical ACs remain open, but the discrepancy is worth surfacing. ACs in the `[-]` (cancelled) state do not contribute to this warning.
+
+**Questions that oppose two sources.** When a question arises because two sources disagree (the documentation and the code, the code and the running software, two stakeholders), its body SHOULD state both facts, each with where it was found, before asking which one holds:
+
+```markdown
+- [ ] Q-2: The user guide says that quoted words are matched in the order typed
+  (user guide, p. 22); the query builder turns them into an unordered proximity
+  search (`src/query/build.js:224`). Which behavior is intended?
+```
+
+A disagreement between sources is recorded this way, as a `LIM` when users can meet it, or outside the spec when it only concerns how the spec was written. LiveSpec defines no item type for it: once settled, it leaves nothing that is still true of the software.
 
 **Limitations.** A `LIM` item describes the software as it is today (§1): a defect the team lives with, a case the feature does not cover, a degraded mode. It states the gap and its observable effect in the present tense, so that a reader (or an agent) does not build on a behavior the software does not have. `[x]` means the limitation was lifted; `[-]` means it is no longer regarded as a limitation, for example because the behavior became intended and is now a `REQ` or a `constraint`. The resolution note says which.
 

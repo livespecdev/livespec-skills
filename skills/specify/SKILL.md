@@ -104,7 +104,7 @@ Deeper nesting (`AC-1.1.1`) is invalid; if a REQ wants sub-structure, split it i
 ### Assumptions, questions, issues (§8.2)
 
 - `AS` items in `## Assumptions`: what the spec relies on, to be flagged if invalidated.
-- `Q` items in `## Questions`: unresolved questions (but prefer to resolve them now, see below).
+- `Q` items in `## Questions`: unresolved questions (but prefer to resolve them now, see below). A question born of two sources that disagree (documentation and code, two stakeholders) states both facts, each with where it was found, before asking which one holds (§8.2).
 - `LIM` items in `## Limitations`: known, accepted gaps between what the feature should do and what it does today, in the present tense, including a case a reader would legitimately expect to be handled and that is not ("A network failure while the list loads shows no message"). Never a task, never a bug scheduled for a fix (that goes in the issue tracker, §8.2).
 
 ### Resolve questions immediately
