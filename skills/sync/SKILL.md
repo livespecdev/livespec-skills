@@ -81,7 +81,7 @@ Reflect on the implementation and identify reusable rules that emerged (§6.5):
 - A coding or API rule not yet documented → `coding_standard` / `api_convention`.
 - A new page, route, or full-screen flow the implementation introduced, in a project that keeps `ux/screen/` → a `screen` under `ux/` (§6.2), following the sections its sibling screen files already use (a concept body is free-form, §6.4), plus `links.screen` on the feature. A durable change to an existing surface is a proposed edit to its screen file; the acceptance criteria stay in the feature.
 
-For each, propose the concept file and let the user approve via the diff before writing: product-level decisions are proposed, not imposed. Also check whether the feature should link an existing concept it relied on, and propose adding that link (§9.2).
+For each, propose the concept file and let the user approve via the diff before writing: product-level decisions are proposed, not imposed. Also check whether the feature should link an existing concept it relied on, and propose adding that link (§9.2). When several concepts were written, offer `/review-concepts` on them: a rule promoted from a feature tends to carry that feature's flow or acceptance criteria with it.
 
 If nothing reusable emerged, end the skill without asking.
 

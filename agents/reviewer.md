@@ -1,10 +1,10 @@
 ---
 name: reviewer
 description: |
-  Independent reviewer. Runs the /review skill (a code change) or the /review-spec skill (spec
-  features before they are built) in a fresh context, with no access to the conversation that wrote
-  them, and reports findings with file and line. Read-only: does not edit, commit, push, post
-  or approve.
+  Independent reviewer. Runs the /review skill (a code change), the /review-spec skill (spec
+  features before they are built) or the /review-concepts skill (concept files) in a fresh
+  context, with no access to the conversation that wrote them, and reports findings with file
+  and line. Read-only: does not edit, commit, push, post or approve.
 tools: Read, Grep, Glob, Bash
 ---
 
