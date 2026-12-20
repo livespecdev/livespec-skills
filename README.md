@@ -57,6 +57,7 @@ Invoke a skill with its slash command, or just describe what you want and let th
 | `/declare` | Writes the pull request description of the branch: what it implements and changes in the spec, existing items changed first, decisions the spec does not settle, what the CI does not show, what to watch. Leaves out whatever does not serve the review of the diff. Sets it on the request with `gh` or `glab` once you confirm. |
 | `/review` | Has an independent agent, with no access to the session that wrote the code, check the declaration against the diff, then the format's and the project's rules, then the code, then over-design and needless complexity. Read-only. |
 | `/review-spec` | Has an independent agent critically review features before they are built: against the project's principles, constraints and UX and tech concepts, then whether each acceptance criterion can be verified, then placement and granularity, then the framing, then over-design and needless complexity (asked directly: would a simpler design meet every acceptance criterion at the project's scale?). `--since <commit>` weighs what was added since a previous review. `--focus product|ux|tech` narrows it to one aspect when you iterate on it. Read-only, no readiness verdict. |
+| `/review-concepts` | Has an independent agent check that concepts stay standing rules: no flow, screen or acceptance criterion that a future feature would duplicate, no rule repeated across concepts, no scope options or feature questions left in a concept. Useful when concepts are written before the features. Read-only. |
 | `/review-pr` | Runs `/review` on an open pull request (or GitLab merge request), and `/review-spec` when it changes spec files, and posts their findings as comments, one thread each. Meant for a CI job (`--ci`, no confirmation); by hand, for someone else's request, after you confirm. |
 | `/check-drift` | Reports where intent and code disagree: `[x]` items with no `implements:` marker, dangling markers, code anchored to open items. |
 | `/check-spec` | Reports internal spec inconsistencies: features with no requirements, duplicate IDs, broken links, orphan concepts. |
@@ -78,7 +79,7 @@ Each person runs the skills in their own Claude Code session, on their own branc
 
 | Who | Skills | Produces |
 |---|---|---|
-| Product (PM, founder) | `/scope`, `/specify`, `/review-spec` | Features with requirements and acceptance criteria, concepts proposed for review |
+| Product (PM, founder) | `/scope`, `/specify`, `/review-spec`, `/review-concepts` | Features with requirements and acceptance criteria, concepts proposed for review |
 | Design | `/frame-ux`, `/describe-screen`, `/review-screen`, `/generate-screen`, `/review-spec` | The `## UX` section of a feature, screen pages and previews, `ux/` concepts proposed |
 | Development | `/frame-tech`, `/implement`, `/finalize`, `/declare`, `/review` | The `## Tech` section, the code with its markers, the pull request description |
 | Anyone, on someone else's work | `/review-spec`, `/review-pr`, `/spec-context` | Findings, never edits |
@@ -123,7 +124,7 @@ Keep the spec files in sync with the code: they are the source of truth.
 
 ## The subagents
 
-For heavier or isolated work, the skills can delegate to subagents in `agents/`: `qa` (checks an implementation against a feature's acceptance criteria), `strategist` (explores product opportunities from the spec), and `reviewer` (the fresh-context agent `/review` and `/review-spec` run in). They read the local files only and cannot ask you questions: they return their findings to the session that called them.
+For heavier or isolated work, the skills can delegate to subagents in `agents/`: `qa` (checks an implementation against a feature's acceptance criteria), `strategist` (explores product opportunities from the spec), and `reviewer` (the fresh-context agent `/review`, `/review-spec` and `/review-concepts` run in). They read the local files only and cannot ask you questions: they return their findings to the session that called them.
 
 ## Example project
 
