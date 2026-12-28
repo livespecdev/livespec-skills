@@ -46,7 +46,7 @@ In `code` mode, read as well the `tech/` concepts that govern front-end code (`c
 
 ## 3. The mode
 
-- **`preview`**: values come from the design tokens. One file, inline CSS, no framework, not navigable, with a top band saying it is a non-functional preview generated from the spec. System font, simple line drawings or characters instead of an icon set, a desktop reference width unless the page says otherwise. The default state first, then each state that has its own sketch in the page, one below the other, each under a caption.
+- **`preview`**: values come from the design tokens. One file, inline CSS, no framework, not navigable, with a top band saying it is a non-functional preview generated from the spec. System font, simple line drawings or characters instead of an icon set, a desktop reference width unless the page says otherwise. The default state first, then each state that has its own sketch in the page, one below the other, each under a caption. Wrap each state, without its caption, in `<section data-state="<kebab-case name>" data-caption="<the caption>">`, so that `/declare` can take one image per state.
 - **`code`**: the project's conventions decide: its framework, its component library, its structure, its styling rules. Build with the components and tokens the project already has; a value hard-coded where a token exists is a defect.
 
 ## 4. Apply the spec

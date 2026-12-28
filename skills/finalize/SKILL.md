@@ -23,16 +23,21 @@ The slug in `$ARGUMENTS`. Without one, the features the work touches, committed 
 
 `Read` `features/**/{slug}.md`. Confirm the acceptance criteria are implemented (their code exists and carries `implements:` markers, §9.4); they need not be tested yet. If some ACs are still genuinely unimplemented (`- [ ]` with no code), tell the user what is missing and ask whether to proceed anyway.
 
-## Step 2: Add or update tests
+## Step 2: One test per acceptance criterion
 
-Identify coverage gaps against the feature's acceptance criteria:
+Read the project's testing rules when it has some (`tech/testing_convention/`, its agent instructions): they say which layer tests what. Then, for each AC the branch implements:
 
-- Review each AC and check existing test files for related coverage.
+- Find the test that would fail if the criterion stopped being met. A test that only runs the code near it does not count. If there is none, write it, in the lowest layer that can show the criterion.
+- Cite the criterion in the test, in its name or in a comment (`log-completion#AC-2.3`), in the form the project already uses: the test then reads as the executable form of that criterion. One test may cite several criteria when it checks each of them.
+- A criterion no automated test can check (a visual judgment, a real external service) gets none: list it, with how to check it by hand. `/declare` reports it.
+
+Then, beyond the criteria:
+
 - Add unit tests for new functions/components, integration tests for the feature's workflows, and E2E tests where the project uses them.
 - Cover the edge-case, validation, and error-handling ACs, not just the happy path.
 - Update existing tests affected by the change.
 
-You MAY mirror the spec link in test names or comments (e.g. a test named after `log-completion#AC-2.3`), so the test reads as the executable form of that criterion. Summarize what test coverage you added.
+Summarize the tests by criterion: which test covers each AC, and which ACs have none and why.
 
 ## Step 3: Run the quality gate
 
@@ -70,7 +75,7 @@ Reconcile before committing, so the commit carries the spec as it now stands. If
 
 ## Step 6: Summary
 
-Summarize conversationally: tests added for what, the gate passing, what `/sync` reconciled, and the commit hash. The diff is the record. There is no feature status to set and no batch to advance: sequencing the next piece of work is a git/issue-tracker concern, outside the spec (§1).
+Summarize conversationally: tests added by criterion, criteria left without a test, the gate passing, what `/sync` reconciled, and the commit hash. The diff is the record. There is no feature status to set and no batch to advance: sequencing the next piece of work is a git/issue-tracker concern, outside the spec (§1).
 
 Then offer the hand-over: `/declare` writes the pull request description from the branch, and `/review` has an independent agent check it against the diff before the user pushes.
 

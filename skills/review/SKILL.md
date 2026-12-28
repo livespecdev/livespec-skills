@@ -33,6 +33,8 @@ Each of these is a **contradiction** when it fails:
 - every ID listed exists in the named file at `HEAD`; every ID declared closed is `[x]` or `[-]` there (§8.1);
 - every existing item or concept whose text changes is listed under the existing items changed. Find them from the `-`/`+` pairs of `git diff <base>...HEAD -- <project-root>`;
 - every decision listed outside the spec gives its reason, and none of them is a choice the branch writes into the spec (that one belongs on its "Specification" line);
+- every concept and other feature whose meaning changes, and every change of code that applies beyond the feature (a shared component, a router or HTTP client setting, a global style, a dependency, a shared fixture), is named with what it reaches, under "Effects outside the feature" or the section the project's template gives it;
+- a choice costly to undo (`/declare`, Step 2) is presented first and as such, never among the ordinary points;
 - every check under "How to verify" that can be rerun: rerun it and compare. The section lists only what the pipeline does not show (`/declare`, Step 4): a check the CI runs again is not expected there, and its absence is not a finding.
 
 ## 2. The rules

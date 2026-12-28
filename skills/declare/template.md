@@ -10,6 +10,25 @@ changed line, dropped when there are none.
 <!-- Two or three sentences. When the change touches more than a few files, the reading
 order: the files to read first, and those that can be skimmed. -->
 
+## What the user can do now
+
+<!-- In plain words, without IDs: what changes for the user, the screens touched, the
+address of a new page. "Nothing visible" for a technical change. -->
+- none
+
+## Captures
+
+<!-- For a screen added or changed: the captures, after a line that says which render they
+come from and at which commit. -->
+- none
+
+## Effects outside the feature
+
+<!-- Other features and concepts whose meaning changes, and code that applies beyond the
+feature: a shared component, a global style, a dependency, a shared fixture. One line
+each, with what it reaches. -->
+- none
+
 ## Specification
 
 <!-- Qualified IDs, as relative links: `slug#REQ-3`. Existing items changed: one line per
@@ -35,7 +54,8 @@ shows the text. -->
 
 <!-- Choices made during the work that the spec does not settle: a threshold, a library,
 a format, a case left aside. Each with its reason, and the option set aside when another
-was considered. A choice this change writes into the spec goes on its line under
+was considered. The choices costly to undo first, with what a different answer would
+force to redo. A choice this change writes into the spec goes on its line under
 "Specification" instead. -->
 - none
 

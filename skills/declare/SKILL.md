@@ -29,6 +29,12 @@ Locate the spec project (`product-spec.yaml` or `livespec.yaml`, §3.1). Never a
 
 Use the project's pull request template when there is one: `.gitlab/merge_request_templates/Default.md`, `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE.md` or `docs/pull_request_template.md`. Otherwise use [`template.md`](template.md) next to this file. Write in the template's language. Keep every section; an empty one reads "none" (or the template's equivalent) rather than being dropped. The one exception is the existing items changed line: drop it when no existing text changes.
 
+**Two readers.** The person who decides on the product and the person who reviews the code both read the top of the description. It says what the change lets the user do, what is costly to undo and what is uncertain, without opening a file. The IDs and the lists of spec items come after.
+
+**Plain words, few IDs.** Outside the "Specification" section, a point says what changes for the user or for the code, in words a reader understands without opening the spec. An ID follows in parentheses only when the reader must open that item: a question to answer, a criterion left out. Describe the scope in words ("log a completion while offline"), not as a list of `REQ` and `AC`.
+
+**Main points first.** In a section that lists choices or changes to the spec, the points that are costly to undo come first: a reading of a requirement or criterion that drives the data model, the calls to other systems or the access rules, an architecture choice no `tech/` concept covers, the address of a new page. Each one says what the code rests on, and what a different answer would force to redo. A choice that stays inside one component is an ordinary point.
+
 **Reading order.** When the branch changes more than a few files, end the opening section with one sentence giving the files to read first, in order (the spec, then the code that carries the decision), and those that only wire things up and can be skimmed (build files, scripts, generated code).
 
 **Leave out**:
@@ -51,6 +57,13 @@ Read `git diff <base>...HEAD -- <project-root>`. Qualify every ID with its file 
 | Questions | `Q-n` ticked, with their `→` resolution note (§8.1), and those the branch brings evidence to while leaving them open. |
 
 Then fill the section "Decisions outside the spec": every choice the feature, its `## UX`/`## Tech` sections and the concepts did not settle, such as a threshold, a library, a format or a skipped case. Give each one its reason, and the option set aside when another was considered. A choice the branch writes into the spec is not listed there: it goes on its line under "Specification". A choice belongs in the spec when it will still hold after the current sprint and applies beyond this change; the reviewer decides for the others.
+
+**Effects outside the feature.** Then fill the section of that name: what the branch changes for screens and features the reader is not looking at. One line each, with what it changes and what it reaches:
+
+- a concept or another feature whose meaning changes;
+- a change of code that applies beyond the feature: a shared component, a router or HTTP client setting, an interceptor, the common handling of errors, a global style, a dependency added or upgraded, a fixture several tests share.
+
+This is where the reviewer looks for regressions, so list an effect here even when another section names it. When the project's template has no such section, put these lines under "Points of attention".
 
 ## Step 4: Checks
 
@@ -75,7 +88,18 @@ Short, one point per line:
 - **Points of attention**: what you assumed without evidence, what you tested on one case only, what would break first. This is the section a reviewer reads. "None" there is a claim of full confidence: give the reason, or fill it.
 - **Out of scope and follow-ups**: what is deliberately not done, and any spec change the work suggests but does not make.
 
-## Step 7: Write
+## Step 7: Captures
+
+When the branch adds or changes what a screen shows, propose captures: the reviewer sees the screen without running the branch. Otherwise skip this step. Propose, do not capture unasked, unless the project's instructions ask for captures.
+
+- **What to capture.** The screen in the locally running application, in the states the change touches (default, empty, error, an open dialog), once per role when the role changes what it shows. For a branch that only changes the spec, the preview of the screen page (`/generate-screen`), one image per element marked `data-state`. A state you cannot reach is not captured: say so.
+- **How.** The project's own capture command when it has one (its agent instructions, `Makefile`, `package.json`), otherwise a browser tool the session has. If neither exists, or the application is not running and the project gives no way to start it, say what is missing and go on without captures.
+- **Fictitious data only.** Capture a local environment with test data, never production. Look at each image before going on: a broken render, or a datum that could be a real person's or customer's, stops the step.
+- **Where they go.** Write the images to a git-ignored folder: they are attached to the request, not committed. Reference each one in the section "Captures", with alt text that says what it shows, under a line that says which render they come from and at which commit. A preview is announced as such: the reader must not take it for the application. When the project's template has no such section, put it right after the opening section.
+
+When the screen changes later, capture again and replace the images.
+
+## Step 8: Write
 
 Check that `.pr-description.md` is git-ignored (`git check-ignore`). If it is not, propose the `.gitignore` line to the user. Fill the template into `.pr-description.md`. If the file exists, rewrite it in full rather than appending: one declaration per change, edited in place.
 
@@ -83,9 +107,9 @@ Check that `.pr-description.md` is git-ignored (`git check-ignore`). If it is no
 
 The file is the working copy of the declaration even when you publish it: `/review` reads it there.
 
-## Step 8: Publish
+## Step 9: Publish
 
-Show the declaration. Then detect the host from `git remote -v`: GitHub uses `gh`, GitLab uses `glab`. A self-hosted GitLab may not say so in its URL: match the remote host against `glab auth status`. If the host is still unclear, ask the user. If the CLI is missing or not authenticated, say so and go to Step 9.
+Show the declaration. Then detect the host from `git remote -v`: GitHub uses `gh`, GitLab uses `glab`. A self-hosted GitLab may not say so in its URL: match the remote host against `glab auth status`. If the host is still unclear, ask the user. If the CLI is missing or not authenticated, say so and go to Step 10.
 
 Find the request opened from the current branch (`gh pr view` / `glab mr view`), then propose the one action that fits and wait for the user's answer:
 
@@ -93,11 +117,18 @@ Find the request opened from the current branch (`gh pr view` / `glab mr view`),
 |---|---|
 | A request exists | Replace its description: `gh pr edit <id> --body-file .pr-description.md` / `glab mr update <id> --description "$(cat .pr-description.md)"`. |
 | No request, the branch is pushed and its upstream is at `HEAD` | Open it as a draft against the base branch (without its remote prefix): `gh pr create --draft --base <base> --title "<title>" --body-file .pr-description.md` / `glab mr create --draft --target-branch <base> --title "<title>" --description "$(cat .pr-description.md)"`. Propose the title (default: the subject of the only commit). If `/review` has not run on this declaration, offer it first: an open request is visible to others. |
-| No request, the branch is not pushed or is behind | Publish nothing. Go to Step 9. |
+| No request, the branch is not pushed or is behind | Publish nothing. Go to Step 10. |
+
+**With captures**, the images are uploaded at the same time, and their visibility follows the repository's: name them in the proposal. The local paths of the description must become links to the uploaded files:
+
+- GitHub: add `--attach <file>` for each image to `gh pr create` or `gh pr edit`. A reference to the same file in the body is rewritten to the uploaded one; paths are relative to the body file. An older `gh` has no `--attach` (`gh pr edit --help`), and some tokens are refused.
+- GitLab: upload each file with `glab api --method POST "projects/:id/uploads" --form "file=@<file>"`, and put the `markdown` it returns in place of the local reference before setting the description.
+
+If the upload fails, publish the description without the local references, and give the user the paths of the images to drop into the request by hand. Then read the published description back: no local path is left in it.
 
 Publish nothing without the user's confirmation, and never push: pushing stays the user's act.
 
-## Step 9: Hand over
+## Step 10: Hand over
 
 If nothing was published, tell the user why, and how to do it: paste `.pr-description.md` into the request description, or use the command above once the branch is pushed.
 
