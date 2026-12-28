@@ -89,6 +89,7 @@ The format's editorial rules (§6.5, §7.5). Name the test that fails.
 - **One owner per behavior**: the same behavior stated in two features. Name the feature that owns it; the other references it. When the two statements disagree, the finding is a contradiction, to decide, not a duplicate.
 - **Feature vs. spec item**: a feature that only makes sense inside another one is a REQ there; a REQ with its own audience, value and shippability is a feature.
 - **Concept vs. feature**: a feature with no possible acceptance criteria describes a standing rule; a concept file with acceptance criteria is a feature.
+- **More than one subject in a concept** (when a concept is under review): part of the file could be revised or superseded while the rest stays true, and it serves a different reader. Name each subject and its reader. Length alone is not a finding.
 - **Granularity**: run the five smell tests of §7.5 (one sentence, single narrative, shared audience, independent PR, external reference), in both directions: a bundle to split, or a premature split to merge. Length alone is not a finding.
 - **`LIM` vs. its neighbors**: a deliberate limit is a REQ or a `constraint`; an unverified belief is an `AS` (§6.5); a case a reader would expect to be handled and that is not, left unstated, is a missing `LIM`.
 
