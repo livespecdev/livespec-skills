@@ -4,7 +4,8 @@ description: |
   Reviews concept files (product/, ux/, tech/) with an independent agent that has no access to the
   session that wrote them, and checks that each one stays a standing rule: no feature behavior
   (flows, screens, states, acceptance criteria) that a future feature would duplicate, no rule
-  repeated across concepts, no scope options or feature-level questions that belong to a feature.
+  repeated across concepts, no scope options or feature-level questions that belong to a feature,
+  no more than one subject per file.
   Use when a batch of concepts is written ahead of the features (from a reference corpus, a
   workshop, a reverse-engineering pass), before merging it, or when the user asks whether concepts
   "go too far" or will duplicate the features. Read-only. Not for features (/review-spec) or format
@@ -61,6 +62,15 @@ The same rule stated in two or more concept files, in different words. One file 
 
 A concept states standing rules, so a proposal written there reads as decided. Report a rule whose source, as the concept itself cites it, is a proposal, a workshop idea or a variant, and which the text states as settled. This is the cost of deciding early: the feature will inherit it unexamined.
 
+## 5. More than one subject in a concept
+
+A concept file holds one subject. Report a file where part of the content passes both tests:
+
+- **It changes on its own**: it could be revised or superseded while the rest stays true.
+- **It serves a different reader**: someone who needs only that part, for example the developer of another component.
+
+Name each subject and its reader, and the files that link here for only one of them. Length alone is not a finding, nor is the order of the sections: a long file on one subject stays whole.
+
 ## What this review does not do
 
 - **Features**: `/review-spec`. A feature that restates a concept is its finding, not yours.
@@ -78,7 +88,7 @@ Write in the language of the spec. Classify every finding:
 Return exactly this:
 
 ```markdown
-### Finding 1 · <fix | decide> · <feature behavior | repeated rule | feature material | certainty> · `product/entity/slug.md:14`
+### Finding 1 · <fix | decide> · <feature behavior | repeated rule | feature material | certainty | more than one subject> · `product/entity/slug.md:14`
 
 <the statement, quoted short; why it is not a standing property; the feature (existing or to come) or the concept that should hold it>
 
